@@ -1,0 +1,515 @@
+Kubernetes labs
+Notes:
+kubectl run sekou-pod --image=nginx --dry-run=client -o yaml
+Lab 1: Pods Basic
+Set up: 4 pods are created with a controlplane node
+sekou-pod: 
+apiVersion: v1
+kind: Pod
+metadata:
+  name: sekou-pod
+  labels:
+    app: sekou-pod
+    type: front-end
+spec:
+  containers:
+    - name: nginx-container
+      image: nginx
+
+bluesky-pod:
+apiVersion: v1
+kind: Pod
+metadata:
+  name: bluesky-pod
+  labels:
+    app: bluesky-pod
+    type: front-end
+spec:
+  containers:
+    - name: busybox-container
+      image: busybox
+
+charcoal-pod:
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: charcoal-pod
+  labels:
+    app: charcoal-pod
+    type: front-end
+spec:
+  containers:
+    - name: redis-container
+      image: redis
+
+
+The state of the webprod pod is and when the user use “kubectl describe pods webprod: 
+ 
+Name:             webprod
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/192.168.242.182
+Start Time:       Fri, 23 Jan 2026 14:00:33 +0000
+Labels:           <none>
+Annotations:      <none>
+Status:           Pending
+IP:               10.22.0.14
+IPs:
+  IP:  10.22.0.14
+Containers:
+  nginx:
+    Container ID:   containerd://a7315fa004cc24bdba8c49a6a27eee836549a99f79dd54a4394d692b0b31d9bc
+    Image:          nginx
+    Image ID:       docker.io/library/nginx@sha256:c881927c4077710ac4b1da63b83aa163937fb47457950c267d92f7e4dedf4aec
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Fri, 23 Jan 2026 14:00:34 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-nm7tm (ro)
+  whitesauce:
+    Container ID:   
+    Image:          whitesauce
+    Image ID:       
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-nm7tm (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-nm7tm:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    Optional:                false
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                   From               Message
+  ----     ------     ----                  ----               -------
+  Normal   Scheduled  14m                   default-scheduler  Successfully assigned default/webapp to controlplane
+  Normal   Pulling    14m                   kubelet            Pulling image "nginx"
+  Normal   Pulled     14m                   kubelet            Successfully pulled image "nginx" in 172ms (172ms including waiting). Image size: 62870438 bytes.
+  Normal   Created    14m                   kubelet            Created container: nginx
+  Normal   Started    14m                   kubelet            Started container nginx
+  Normal   Pulling    12m (x5 over 14m)     kubelet            Pulling image "whitesauce"
+  Warning  Failed     12m (x5 over 14m)     kubelet            Failed to pull image "whitesauce": failed to pull and unpack image "docker.io/library/whitesauce:latest": failed to resolve reference "docker.io/library/whitesauce:latest": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     12m (x5 over 14m)     kubelet            Error: ErrImagePull
+  Normal   BackOff    4m48s (x44 over 14m)  kubelet            Back-off pulling image "whitesauce"
+  Warning  Failed     4m48s (x44 over 14m)  kubelet            Error: ImagePullBackOff
+
+
+The pods are placed on the controlplane node
+Task 1: Check how many pods are there
+Hint: check the documentation or use the “kubectl --help” command
+Solution: Use “kubectl get pods”
+Answer: 4
+
+Task 2: Check the details of the pods. How many pods are there?
+Hint: check the documentation or use the “kubectl --help” command
+Solution: Use “kubectl describe pods”
+Answer: 2
+Input: 2
+Output: 
+  Name:             sekou-pod
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.30.156
+Start Time:       Fri, 23 Jan 2026 15:52:40 +0000
+Labels:           app=sekou-pod
+                  type=front-end
+Annotations:      <none>
+Status:           Running
+IP:               10.42.0.9
+IPs:
+  IP:  10.42.0.9
+Containers:
+  nginx-container:
+    Container ID:   containerd://bbfbdeb9e7446d6b99a4f8f6aa92736129370f6b7034543b69beda887de43ac7
+    Image:          nginx
+    Image ID:       docker.io/library/nginx@sha256:c881927c4077710ac4b1da63b83aa163937fb47457950c267d92f7e4dedf4aec
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Fri, 23 Jan 2026 15:52:44 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-48t9z (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-48t9z:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  4m50s  default-scheduler  Successfully assigned default/sekou-pod to controlplane
+  Normal  Pulling    4m50s  kubelet            Pulling image "nginx"
+  Normal  Pulled     4m46s  kubelet            Successfully pulled image "nginx" in 3.21s (3.21s including waiting)
+  Normal  Created    4m46s  kubelet            Created container nginx-container
+  Normal  Started    4m46s  kubelet            Started container nginx-container
+
+
+Name:             charcoal-pod
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.30.156
+Start Time:       Fri, 23 Jan 2026 15:53:02 +0000
+Labels:           app=charcoal-pod
+                  type=front-end
+Annotations:      <none>
+Status:           Running
+IP:               10.42.0.11
+IPs:
+  IP:  10.42.0.11
+Containers:
+  redis-container:
+    Container ID:   containerd://2dfcdd288e43fb849fb57fb1fdb01a0f185acd202cf2be9b9b8e0844df734d4b
+    Image:          redis
+    Image ID:       docker.io/library/redis@sha256:73dad4271642c5966db88db7a7585fae7cf10b685d1e48006f31e0294c29fdd7
+    Port:           <none>
+    Host Port:      <none>
+    State:          Running
+      Started:      Fri, 23 Jan 2026 15:53:06 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-rz4hc (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       True 
+  ContainersReady             True 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-rz4hc:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type    Reason     Age    From               Message
+  ----    ------     ----   ----               -------
+  Normal  Scheduled  4m28s  default-scheduler  Successfully assigned default/charcoal-pod to controlplane
+  Normal  Pulling    4m27s  kubelet            Pulling image "redis"
+  Normal  Pulled     4m24s  kubelet            Successfully pulled image "redis" in 3.022s (3.022s including waiting)
+  Normal  Created    4m24s  kubelet            Created container redis-container
+  Normal  Started    4m24s  kubelet            Started container redis-container
+
+
+Name:             bluesky-pod
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.30.156
+Start Time:       Fri, 23 Jan 2026 15:52:54 +0000
+Labels:           app=bluesky-pod
+                  type=front-end
+Annotations:      <none>
+Status:           Running
+IP:               10.42.0.10
+IPs:
+  IP:  10.42.0.10
+Containers:
+  busybox-container:
+    Container ID:   containerd://a0f07ddaacf540b8b67442f5ef53384c224ed67d712a3203b7ecb9562bfda074
+    Image:          busybox
+    Image ID:       docker.io/library/busybox@sha256:e226d6308690dbe282443c8c7e57365c96b5228f0fe7f40731b5d84d37a06839
+    Port:           <none>
+    Host Port:      <none>
+    State:          Waiting
+      Reason:       CrashLoopBackOff
+    Last State:     Terminated
+      Reason:       Completed
+      Exit Code:    0
+      Started:      Fri, 23 Jan 2026 15:55:49 +0000
+      Finished:     Fri, 23 Jan 2026 15:55:49 +0000
+    Ready:          False
+    Restart Count:  5
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-5gp8w (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-5gp8w:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age                    From               Message
+  ----     ------     ----                   ----               -------
+  Normal   Scheduled  4m36s                  default-scheduler  Successfully assigned default/bluesky-pod to controlplane
+  Normal   Pulled     4m35s                  kubelet            Successfully pulled image "busybox" in 654ms (654ms including waiting)
+  Normal   Pulled     4m34s                  kubelet            Successfully pulled image "busybox" in 357ms (357ms including waiting)
+  Normal   Pulled     4m18s                  kubelet            Successfully pulled image "busybox" in 362ms (362ms including waiting)
+  Normal   Pulled     3m53s                  kubelet            Successfully pulled image "busybox" in 382ms (382ms including waiting)
+  Normal   Created    3m53s (x4 over 4m35s)  kubelet            Created container busybox-container
+  Normal   Started    3m53s (x4 over 4m35s)  kubelet            Started container busybox-container
+  Warning  BackOff    3m23s (x7 over 4m33s)  kubelet            Back-off restarting failed container busybox-container in pod bluesky-pod_default(5991f260-f576-43e1-971f-03dac4ebdc21)
+  Normal   Pulling    3m8s (x5 over 4m36s)   kubelet            Pulling image "busybox"
+  Normal   Pulled     3m8s                   kubelet            Successfully pulled image "busybox" in 354ms (354ms including waiting)
+
+
+System Verifies if task completed and command is run then proceed to the next. If not done, the system displays “please complete the task”
+
+Task 3: What is the image of the “charcoal-pod”?
+Hint: Use “kubectl describe pods” to find the answer
+Solution: redis
+Answer: redis
+
+Task 4: Create a new pod name: webapp-nginx, image: nginx
+Hint: check the documentation or use the “kubectl --help” command
+Solution: You have two options. First option is: Create a file “nano webapp-nginx.yaml”
+Add: apiVersion: v1
+kind: Pod
+metadata:
+  name: webapp-pod
+  labels:
+    app: webapp-pod
+    type: front-end
+spec:
+  containers:
+    - name: nginx-container
+      image: nginx
+Save then run “kubectl create -f webapp-nginx.yaml”
+The second option is: “kubectl run webapp-nginx --image=nginx”. That’s it!
+System Verifies if task completed and command is run then proceed to the next. If not done, the system displays “please complete the task”
+
+Task 5: How many pods are there now?
+Hint: check the documentation or use the“kubectl --help” command
+Solution: Use “kubectl get pods”
+Answer: 5
+
+System added webprod pod from yaml file provided below
+
+
+Webprod:
+
+webprod.yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  creationTimestamp: "2026-01-23T14:00:33Z"
+  generation: 1
+  name: webprod
+  namespace: default
+  resourceVersion: "1706"
+  uid: 90bbc895-3018-495f-8d85-3dc897d2516d
+spec:
+  containers:
+  - image: nginx
+    imagePullPolicy: Always
+    name: nginx
+    resources: {}
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-nm7tm
+      readOnly: true
+  - image: shawarma
+    imagePullPolicy: Always
+    name: shawarma
+    resources: {}
+    terminationMessagePath: /dev/termination-log
+    terminationMessagePolicy: File
+    volumeMounts:
+    - mountPath: /var/run/secrets/kubernetes.io/serviceaccount
+      name: kube-api-access-nm7tm
+      readOnly: true
+
+Name:             web-prod
+Namespace:        default
+Priority:         0
+Service Account:  default
+Node:             controlplane/10.244.30.156
+Start Time:       Fri, 23 Jan 2026 15:57:10 +0000
+Labels:           app=web-prod
+Annotations:      <none>
+Status:           Pending
+IP:               10.42.0.12
+IPs:
+  IP:  10.42.0.12
+Containers:
+  nginx:
+    Container ID:   containerd://49c002f4d0858dcd54a21fe2a41821e320ef01cb3fb140594d6815c0fab41aa4
+    Image:          nginx:latest
+    Image ID:       docker.io/library/nginx@sha256:c881927c4077710ac4b1da63b83aa163937fb47457950c267d92f7e4dedf4aec
+    Port:           80/TCP
+    Host Port:      0/TCP
+    State:          Running
+      Started:      Fri, 23 Jan 2026 15:57:11 +0000
+    Ready:          True
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-tcv5l (ro)
+  whitesauce:
+    Container ID:   
+    Image:          whitesauce:latest
+    Image ID:       
+    Port:           8080/TCP
+    Host Port:      0/TCP
+    State:          Waiting
+      Reason:       ImagePullBackOff
+    Ready:          False
+    Restart Count:  0
+    Environment:    <none>
+    Mounts:
+      /var/run/secrets/kubernetes.io/serviceaccount from kube-api-access-tcv5l (ro)
+Conditions:
+  Type                        Status
+  PodReadyToStartContainers   True 
+  Initialized                 True 
+  Ready                       False 
+  ContainersReady             False 
+  PodScheduled                True 
+Volumes:
+  kube-api-access-tcv5l:
+    Type:                    Projected (a volume that contains injected data from multiple sources)
+    TokenExpirationSeconds:  3607
+    ConfigMapName:           kube-root-ca.crt
+    ConfigMapOptional:       <nil>
+    DownwardAPI:             true
+QoS Class:                   BestEffort
+Node-Selectors:              <none>
+Tolerations:                 node.kubernetes.io/not-ready:NoExecute op=Exists for 300s
+                             node.kubernetes.io/unreachable:NoExecute op=Exists for 300s
+Events:
+  Type     Reason     Age               From               Message
+  ----     ------     ----              ----               -------
+  Normal   Scheduled  20s               default-scheduler  Successfully assigned default/web-prod to controlplane
+  Normal   Pulling    20s               kubelet            Pulling image "nginx:latest"
+  Normal   Pulled     19s               kubelet            Successfully pulled image "nginx:latest" in 359ms (359ms including waiting)
+  Normal   Created    19s               kubelet            Created container nginx
+  Normal   Started    19s               kubelet            Started container nginx
+  Normal   BackOff    17s               kubelet            Back-off pulling image "whitesauce:latest"
+  Warning  Failed     17s               kubelet            Error: ImagePullBackOff
+  Normal   Pulling    4s (x2 over 19s)  kubelet            Pulling image "whitesauce:latest"
+  Warning  Failed     3s (x2 over 18s)  kubelet            Failed to pull image "whitesauce:latest": failed to pull and unpack image "docker.io/library/whitesauce:latest": failed to resolve reference "docker.io/library/whitesauce:latest": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     3s (x2 over 18s)  kubelet            Error: ErrImagePull
+
+Task 6: What are the images used on the “webprod” pod we just created?
+Hint: check the documentation or use the “kubectl --help” command
+Solution: You have two options: First and commonly used: “kubectl describe pods webprod”, second: “kubectl get pods webprod -o yaml”
+Answer: 
+1. nginx
+2. whitesauce
+
+Task 7: What is the state of the container “shawarma” in the webprod container?
+Hint: check the documentation or use the “kubectl --help” command
+Solution: “kubectl describe pods webprod”. You’ll find it is in error state
+Answer: error
+
+Task 8: Why is the container “shawarma” in the webprod not running or is in error state?
+Hint: Check the state of the container 
+Solution: Use “kubectl describe pods webprod”
+Multiple choice:
+A. Connection error
+B. It still needs more time to pull the whitesauce image. Then restart it
+C. Whitesauce image does not exist or requires authentication. It cannot be pulled
+D. The container needs to be recreated
+Answer: C is correct
+
+Task 9: Delete the “webprod” pod
+Hint:  check the documentation or use the “kubectl --help” command
+Solution: “kubectl delete pods webprod”
+System Verifies if task completed and command is run then proceed to the next. If not done, the system displays “please complete the task”
+
+Task 10: Create a yaml file that creates a pod name “falafel-gyro”, with the image redis007.
+Hint: check the documentation or use the “kubectl --help” command
+Solution: 1. nano falafel-gyro.yaml
+2. add: 
+apiVersion: v1
+kind: Pod
+metadata:
+  name: falafel-gyro
+  labels:
+    app: falafel-gyro
+    type: front-end
+spec:
+  containers:
+    - name: redis-container
+      image: redis007
+3. save
+4. run “kubectl create -f falafel-gyro.yaml”
+System Verifies if task completed and command is run then proceed to the next. If not done, the system displays “please complete the task”
+
+Task 11: Fix the image in the “falafel-gyro.yaml” since it is an incorrect image name
+Hint:  Edit the file and apply the change
+Solution: 
+nano falafel-gyro.yaml
+
+
+apiVersion: v1
+kind: Pod
+metadata:
+  name: falafel-gyro
+  labels:
+    app: falafel-gyro
+    type: front-end
+spec:
+  containers:
+    - name: redis-container
+      image: redis
+run “kubectl apply -f falafel-gyro.yaml”
+
+System Verifies if task completed and command is run then proceed to the next. If not done, the system displays “please complete the task”
+
+End: Congratulations for completing the lab! Amazing work!
+
